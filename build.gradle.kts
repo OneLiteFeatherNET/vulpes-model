@@ -3,7 +3,7 @@ plugins {
     jacoco
     `maven-publish`
     `java-library`
-    id("io.micronaut.library") version "5.0.2"
+    id("io.micronaut.library") version "5.1.0"
 }
 
 version = "3.12.0" //x-release-please-version
