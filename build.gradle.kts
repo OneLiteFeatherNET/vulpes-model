@@ -6,7 +6,7 @@ plugins {
     id("io.micronaut.library") version "5.1.0"
 }
 
-version = "3.12.0" //x-release-please-version
+version = "3.12.1" //x-release-please-version
 
 java {
     toolchain {
