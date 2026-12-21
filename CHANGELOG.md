@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.12.1](https://github.com/OneLiteFeatherNET/vulpes-model/compare/v3.12.0...v3.12.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **dimension:** keep the attribute and timeline pages in the order of creation ([b2483cb](https://github.com/OneLiteFeatherNET/vulpes-model/commit/b2483cba765eb97e7eaca59786dd2b372c1d6e15))
+* **item:** keep the enchantment and component pages in the order of creation ([8a3f4bf](https://github.com/OneLiteFeatherNET/vulpes-model/commit/8a3f4bf9f578a1f8f192063c66234c8a84339736))
+* **sound:** keep the sound file pages in the order of creation ([f229592](https://github.com/OneLiteFeatherNET/vulpes-model/commit/f2295924f5707d321b22dd4075f365bb5350ff0b))
+
 ## [3.12.0](https://github.com/OneLiteFeatherNET/vulpes-model/compare/v3.11.0...v3.12.0) (2026-11-17)
 
 
