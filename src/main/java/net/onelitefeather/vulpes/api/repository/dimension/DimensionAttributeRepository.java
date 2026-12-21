@@ -26,7 +26,7 @@ public interface DimensionAttributeRepository extends PageableRepository<Dimensi
      * @param pageable the pagination information
      * @return a page of attributes associated with the dimension type
      */
-    @Query(value = "SELECT d FROM dimension_attributes d WHERE d.dimensionType.id = :id",
+    @Query(value = "SELECT d FROM dimension_attributes d WHERE d.dimensionType.id = :id ORDER BY d.creationDate ASC, d.id ASC",
             countQuery = "SELECT count(d) FROM dimension_attributes d WHERE d.dimensionType.id = :id"
     )
     Page<DimensionAttributeEntity> findAttributesByDimensionTypeId(UUID id, Pageable pageable);

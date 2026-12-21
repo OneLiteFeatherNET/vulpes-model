@@ -26,7 +26,7 @@ public interface DimensionTimelineRepository extends PageableRepository<Dimensio
      * @param pageable the pagination information
      * @return a page of timeline references associated with the dimension type
      */
-    @Query(value = "SELECT d FROM dimension_timelines d WHERE d.dimensionType.id = :id",
+    @Query(value = "SELECT d FROM dimension_timelines d WHERE d.dimensionType.id = :id ORDER BY d.creationDate ASC, d.id ASC",
             countQuery = "SELECT count(d) FROM dimension_timelines d WHERE d.dimensionType.id = :id"
     )
     Page<DimensionTimelineEntity> findTimelinesByDimensionTypeId(UUID id, Pageable pageable);
