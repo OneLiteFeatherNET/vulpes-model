@@ -25,7 +25,7 @@ public interface ItemEnchantmentRepository extends PageableRepository<ItemEnchan
      * @param id the unique identifier of the item
      * @return a list of enchantments associated with the item
      */
-    @Query(value = "SELECT f FROM item_enchantments f WHERE f.item.id = :id",
+    @Query(value = "SELECT f FROM item_enchantments f WHERE f.item.id = :id ORDER BY f.creationDate ASC, f.id ASC",
             countQuery = "SELECT count(f) FROM item_enchantments f WHERE f.item.id = :id"
     )
     Page<ItemEnchantmentEntity> findEnchantmentsById(UUID id, Pageable pageable);

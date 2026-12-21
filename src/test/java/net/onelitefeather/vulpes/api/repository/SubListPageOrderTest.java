@@ -1,0 +1,103 @@
+package net.onelitefeather.vulpes.api.repository;
+
+import io.micronaut.data.model.Pageable;
+import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import net.onelitefeather.vulpes.api.model.IdentifiableEntity;
+import net.onelitefeather.vulpes.api.model.ItemEntity;
+import net.onelitefeather.vulpes.api.model.item.ItemComponentEntity;
+import net.onelitefeather.vulpes.api.model.item.ItemEnchantmentEntity;
+import net.onelitefeather.vulpes.api.model.project.ProjectEntity;
+import net.onelitefeather.vulpes.api.repository.item.ItemComponentRepository;
+import net.onelitefeather.vulpes.api.repository.item.ItemEnchantmentRepository;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * The pages of a list are separate queries, so they only fit together when every query returns the
+ * rows in the same order. Each test stores two rows and then dates the second one back: it is then
+ * stored behind the first one but was created before it
+ */
+@MicronautTest(environments = "test")
+@DisplayName("The pages of the lists inside a model come in the order of creation")
+class SubListPageOrderTest {
+
+    @Inject
+    EntityManager entityManager;
+
+    @Inject
+    ItemEnchantmentRepository enchantmentRepository;
+
+    @Inject
+    ItemComponentRepository componentRepository;
+
+    private ProjectEntity persistProject() {
+        var project = new ProjectEntity(null, "Project", "project-" + UUID.randomUUID(), null, null, null, false);
+        entityManager.persist(project);
+        return project;
+    }
+
+    private ItemEntity persistItem() {
+        var item = new ItemEntity(null, "Item", "item", null, null, new ArrayList<>(), new ArrayList<>(), persistProject());
+        entityManager.persist(item);
+        return item;
+    }
+
+    /** Sets the creation date of [entity] in its [table] to a day ago, past the entity mapping */
+    private void dateBack(String table, IdentifiableEntity entity) {
+        entityManager.flush();
+        entityManager.createNativeQuery("UPDATE " + table + " SET creation_date = :date WHERE id = :id")
+                .setParameter("date", Timestamp.from(Instant.now().minusSeconds(86_400)))
+                .setParameter("id", entity.getId())
+                .executeUpdate();
+        entityManager.clear();
+    }
+
+    private static List<UUID> ids(List<? extends IdentifiableEntity> entities) {
+        return entities.stream().map(IdentifiableEntity::getId).toList();
+    }
+
+    @Test
+    @DisplayName("enchantments")
+    void enchantments_comeInOrderOfCreation() {
+        var item = persistItem();
+        var later = new ItemEnchantmentEntity(null, "sharpness", (short) 1, false);
+        var earlier = new ItemEnchantmentEntity(null, "unbreaking", (short) 1, false);
+        later.setItem(item);
+        earlier.setItem(item);
+        entityManager.persist(later);
+        entityManager.persist(earlier);
+        dateBack("item_enchantments", earlier);
+
+        var page = enchantmentRepository.findEnchantmentsById(item.getId(), Pageable.from(0, 10));
+
+        assertEquals(List.of(earlier.getId(), later.getId()), ids(page.getContent()));
+    }
+
+    @Test
+    @DisplayName("item components")
+    void components_comeInOrderOfCreation() {
+        var item = persistItem();
+        var later = new ItemComponentEntity(null, "minecraft:max_stack_size", "1");
+        var earlier = new ItemComponentEntity(null, "minecraft:rarity", "\"rare\"");
+        later.setItem(item);
+        earlier.setItem(item);
+        entityManager.persist(later);
+        entityManager.persist(earlier);
+        dateBack("item_components", earlier);
+
+        var page = componentRepository.findComponentsById(item.getId(), Pageable.from(0, 10));
+
+        assertEquals(List.of(earlier.getId(), later.getId()), ids(page.getContent()));
+    }
+
+}
