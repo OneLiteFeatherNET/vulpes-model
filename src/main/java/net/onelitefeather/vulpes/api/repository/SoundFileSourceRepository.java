@@ -26,7 +26,7 @@ public interface SoundFileSourceRepository extends PageableRepository<SoundFileS
      * @param pageable the pagination information
      * @return a list of sound file sources associated with the sound event
      */
-    @Query(value = "SELECT f FROM sound_data f WHERE f.soundEvent.id = :id",
+    @Query(value = "SELECT f FROM sound_data f WHERE f.soundEvent.id = :id ORDER BY f.creationDate ASC, f.id ASC",
     countQuery = "SELECT count(f) FROM sound_data f WHERE f.soundEvent.id = :id")
     Page<SoundFileSource> findSoundFileSourcesBySoundEvent(UUID id, Pageable pageable);
 

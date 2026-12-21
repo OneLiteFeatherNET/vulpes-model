@@ -9,6 +9,8 @@ import net.onelitefeather.vulpes.api.model.ItemEntity;
 import net.onelitefeather.vulpes.api.model.item.ItemComponentEntity;
 import net.onelitefeather.vulpes.api.model.item.ItemEnchantmentEntity;
 import net.onelitefeather.vulpes.api.model.project.ProjectEntity;
+import net.onelitefeather.vulpes.api.model.sound.SoundEventEntity;
+import net.onelitefeather.vulpes.api.model.sound.SoundFileSource;
 import net.onelitefeather.vulpes.api.repository.item.ItemComponentRepository;
 import net.onelitefeather.vulpes.api.repository.item.ItemEnchantmentRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -36,6 +38,9 @@ class SubListPageOrderTest {
 
     @Inject
     ItemEnchantmentRepository enchantmentRepository;
+
+    @Inject
+    SoundFileSourceRepository soundFileSourceRepository;
 
     @Inject
     ItemComponentRepository componentRepository;
@@ -79,6 +84,24 @@ class SubListPageOrderTest {
         dateBack("item_enchantments", earlier);
 
         var page = enchantmentRepository.findEnchantmentsById(item.getId(), Pageable.from(0, 10));
+
+        assertEquals(List.of(earlier.getId(), later.getId()), ids(page.getContent()));
+    }
+
+    @Test
+    @DisplayName("sound files")
+    void soundFiles_comeInOrderOfCreation() {
+        var event = new SoundEventEntity(null, "Sound", "sound", "sound", false, null, new ArrayList<>(), persistProject());
+        entityManager.persist(event);
+        var later = new SoundFileSource(null, "later", 1, 1, 1, false, 16, false, "file");
+        var earlier = new SoundFileSource(null, "earlier", 1, 1, 1, false, 16, false, "file");
+        later.setSoundEvent(event);
+        earlier.setSoundEvent(event);
+        entityManager.persist(later);
+        entityManager.persist(earlier);
+        dateBack("sound_data", earlier);
+
+        var page = soundFileSourceRepository.findSoundFileSourcesBySoundEvent(event.getId(), Pageable.from(0, 10));
 
         assertEquals(List.of(earlier.getId(), later.getId()), ids(page.getContent()));
     }
